@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - VpsPack V3</title>
+    <style>
+        /* RESET & BASE */
+        * { box-sizing: border-box; }
+        body { background-color: #0f172a; color: #cbd5e1; font-family: 'Segoe UI', sans-serif; margin: 0; }
+
+        /* NAVBAR */
+        .navbar { background: #1e293b; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+        .navbar h2 { margin: 0; color: #38bdf8; font-size: 1.2rem; letter-spacing: 0.5px; }
+        .btn-logout { color: #94a3b8; text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+        .btn-logout:hover { color: #ef4444; }
+
+        /* LAYOUT */
+        .container { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+
+        /* CARDS */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .card { background: #1e293b; padding: 1.5rem; border-radius: 12px; border: 1px solid #334155; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3); }
+        .card h3 { margin: 0 0 0.5rem 0; font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+        .card .value { font-size: 2.5rem; font-weight: 700; color: white; line-height: 1; }
+
+        /* TABELA */
+        .table-container { background: #1e293b; border-radius: 12px; border: 1px solid #334155; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1.2rem; text-align: left; border-bottom: 1px solid #334155; }
+        th { background: #0f172a; color: #94a3b8; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background: #263345; transition: background 0.2s; }
+
+        /* STATUS BADGES */
+        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px; }
+        .status-active { color: #4ade80; background: rgba(74, 222, 128, 0.15); border: 1px solid rgba(74, 222, 128, 0.2); }
+        .status-inactive { color: #f87171; background: rgba(248, 113, 113, 0.15); border: 1px solid rgba(248, 113, 113, 0.2); }
+
+        /* BOTÃO EDITAR NA TABELA */
+        .btn-edit-table { background: #334155; border: 1px solid #475569; color: #e2e8f0; padding: 6px 14px; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-size: 0.85rem; }
+        .btn-edit-table:hover { background: #3b82f6; border-color: #3b82f6; color: white; }
+
+        /* --- MODAL ESTILOSO --- */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(4px);
+            justify-content: center; align-items: center; z-index: 1000;
+            animation: fadeIn 0.2s ease-out;
+        }
+        .modal-content {
+            background: #1e293b; padding: 2rem; border-radius: 16px;
+            width: 100%; max-width: 420px; border: 1px solid #475569;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-header h2 { color: #38bdf8; margin: 0 0 1.5rem 0; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; color: #cbd5e1; margin-bottom: 0.5rem; font-size: 0.9rem; font-weight: 500; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 12px 16px;
+            background: #0f172a; border: 1px solid #334155;
+            color: white; border-radius: 8px; font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+        .form-group input:disabled { background: #1e293b; color: #64748b; border-color: transparent; }
+
+        .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+
+        .btn-save {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white; border: none; padding: 12px; border-radius: 8px;
+            cursor: pointer; font-weight: 600; font-size: 1rem;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        .btn-save:hover { opacity: 0.9; }
+        .btn-save:active { transform: scale(0.98); }
+
+        .btn-close {
+            background: transparent; border: 1px solid #475569; color: #cbd5e1;
+            padding: 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem;
+            transition: all 0.2s;
+        }
+        .btn-close:hover { background: #334155; color: white; border-color: #64748b; }
+
+        /* Animações */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <h2>VpsPack Next-Gen</h2>
+    <a href="/logout" class="btn-logout">Sair da Conta</a>
+</nav>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="card">
+                <h3>Total Usuários</h3>
+                <div class="value"><%= users.length %></div>
+            </div>
+            <div class="card">
+                <h3>Conexões Online</h3>
+                <div class="value" style="color: #4ade80;">0</div>
+            </div>
+            <div class="card">
+                <h3>Pendentes (API)</h3>
+                <div class="value" style="color: #facc15;"><%= pending_count %></div>
+            </div>
+        </div>
+
+        <h3 style="color: white; margin-bottom: 1rem;">Gerenciamento de Acesso</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Usuário</th>
+                    <th>UUID</th>
+                    <th>Limite</th>
+                    <th>Validade</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% users.forEach(function(user) { %>
+                    <tr>
+                        <td style="font-weight: bold; color: white;"><%= user.username %></td>
+                        <td style="font-family: monospace; color: #94a3b8;"><%= user.uuid.substring(0, 8) %>...</td>
+                        <td><%= user.limit %></td>
+                        <td><%= user.expiration_date %></td>
+                        <td>
+                            <% if (user.is_active) { %>
+                                <span class="status-active">ATIVO</span>
+                            <% } else { %>
+                                <span class="status-inactive">INATIVO</span>
+                            <% } %>
+                        </td>
+                        <td>
+                            <button onclick="openEditModal('<%= user.uuid %>')" style="background: #3b82f6; border: none; color: white; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">Editar</button>
+                        </td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Editar Usuário</h2>
+            </div>
+
+            <input type="hidden" id="editUuid">
+
+            <div class="form-group">
+                <label>Usuário</label>
+                <input type="text" id="editUsername" disabled>
+            </div>
+
+            <div class="form-group">
+                <label>Status do Acesso</label>
+                <select id="editStatus">
+                    <option value="true">✅ ATIVO (Liberado)</option>
+                    <option value="false">⛔ INATIVO (Bloqueado)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Renovar Validade (Adicionar dias)</label>
+                <input type="number" id="editDays" placeholder="Ex: 30 (Deixe vazio para manter)">
+            </div>
+
+            <div class="form-group">
+                <label>Limite Simultâneo</label>
+                <input type="number" id="editLimit">
+            </div>
+
+            <div class="modal-actions">
+                <button onclick="closeModal()" class="btn-close">Cancelar</button>
+                <button onclick="saveUser()" class="btn-save">Salvar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // Função para abrir o modal e carregar dados
+    async function openEditModal(uuid) {
+        // Busca os dados atuais do usuário
+        const response = await fetch(`/api/v1/users/${uuid}`);
+        const user = await response.json();
+
+        // Preenche os campos
+        document.getElementById('editUuid').value = user.uuid;
+        document.getElementById('editUsername').value = user.username;
+        document.getElementById('editLimit').value = user.limit;
+        document.getElementById('editStatus').value = user.is_active.toString();
+        document.getElementById('editDays').value = ""; // Deixa vazio para o usuário digitar se quiser renovar
+
+        // Mostra o modal
+        document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('editModal').style.display = 'none';
+    }
+
+    // Função para salvar
+    async function saveUser() {
+        const uuid = document.getElementById('editUuid').value;
+        const status = document.getElementById('editStatus').value;
+        const days = document.getElementById('editDays').value;
+        const limit = document.getElementById('editLimit').value;
+
+        const payload = {
+            is_active: status,
+            limit: limit
+        };
+
+        // Só envia dias se o usuário digitou algo
+        if(days) payload.days = days;
+
+        const response = await fetch(`/api/v1/users/update/${uuid}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const res = await response.json();
+
+        if(res.status === 'success') {
+            alert('Usuário atualizado!');
+            location.reload(); // Recarrega a página para ver a mudança
+        } else {
+            alert('Erro ao salvar');
+        }
+    }
+</script>
+
+</body>
+</html>

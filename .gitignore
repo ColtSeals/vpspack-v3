@@ -1,0 +1,15 @@
+# Dependências gigantes (não subir pro GitHub)
+node_modules/
+
+# Dados Sensíveis e Banco de Dados (SEGURANÇA MÁXIMA)
+.env
+database/*.sqlite
+database/*.db
+
+# Logs de erro
+logs/
+*.log
+
+# Arquivos de sistema operacional
+.DS_Store
+Thumbs.db
